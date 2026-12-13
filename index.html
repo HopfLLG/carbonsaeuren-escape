@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die kranke Crew – Carbonsäuren Escape Room</title>
+<style>
+:root{--sea:#12343b;--sea2:#1d4e57;--foam:#e9f1f0;--paper:#fbf8f1;--ink:#1f2a2c;--mut:#5b6a6c;--line:#d5d9d2;--brass:#b27a1e;--brass-l:#f6ead2;--ok:#1f7a4d;--ok-l:#e2f2e8;--no:#a8332a;--no-l:#fae6e3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--foam);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 .5rem;text-wrap:balance}
+h1{font-size:clamp(1.9rem,6vw,3rem)}h2{font-size:1.5rem}h3{font-size:1.15rem}
+p{margin:.4rem 0}
+.hidden{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--sea);color:#fff;display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;padding:.55rem 1rem}
+header b{font-family:Georgia,serif;font-size:1.05rem}
+#badge{margin-left:auto;font-size:.9rem}
+#timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.1rem}
+main{max-width:900px;margin:0 auto;padding:1rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1.1rem;margin:0 0 1rem}
+.hero{background:var(--sea);color:#fff;border:0;padding:1.6rem 1.2rem}
+.hero p{max-width:60ch}
+button{font:inherit;font-weight:600;min-height:44px;border:1px solid var(--sea);background:var(--sea);color:#fff;border-radius:8px;padding:.5rem .9rem;cursor:pointer}
+button.alt{background:#fff;color:var(--sea)}
+header button{min-height:34px;padding:.2rem .6rem;background:transparent;border-color:#ffffff88}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+select,input[type=text],input[type=password],input[type=number]{font:inherit;min-height:44px;width:100%;border:1px solid #9aa7a6;border-radius:8px;padding:.4rem .6rem;background:#fff;color:var(--ink)}
+label.q{display:block;margin:.6rem 0}
+label.q span{display:block;margin-bottom:.2rem}
+label.c{display:flex;gap:.6rem;align-items:center;min-height:44px}
+label.c input{width:20px;height:20px}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
+.fb{min-height:1.5rem;margin-top:.5rem}
+.ok{background:var(--ok-l);color:var(--ok);padding:.5rem .7rem;border-radius:8px}
+.no{background:var(--no-l);color:var(--no);padding:.5rem .7rem;border-radius:8px}
+.note{background:var(--brass-l);padding:.7rem .9rem;border-radius:8px;margin:.7rem 0}
+.mut{color:var(--mut);font-size:.92rem}
+details{margin:.6rem 0}summary{cursor:pointer;font-weight:600;min-height:32px}
+.code{font:700 clamp(2.4rem,11vw,4.5rem)/1.1 ui-monospace,Menlo,monospace;letter-spacing:.12em}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem}
+.board div.g{border:1px solid var(--line);border-radius:8px;padding:.6rem;background:#fff}
+.seg{display:flex;gap:4px;margin-top:.4rem}.seg i{flex:1;height:10px;border-radius:3px;background:#dfe4e1}.seg i.on{background:var(--ok)}
+.locked{opacity:.55}
+/* Labor */
+.lab{border:1px solid var(--line);border-radius:10px;background:#fff;padding:.9rem;margin:.8rem 0}
+.bench{display:grid;grid-template-columns:130px 1fr;gap:1rem;align-items:start}
+.bench svg{width:130px;height:230px}
+.liq{transition:fill .7s ease}
+.bub{animation:up 1.3s ease-in infinite}@keyframes up{from{transform:translateY(0);opacity:.9}to{transform:translateY(-85px);opacity:0}}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{border:1px solid var(--line);padding:.35rem .5rem;text-align:left;vertical-align:top}th{background:var(--brass-l)}
+.scroll{overflow-x:auto}.lab table{table-layout:fixed;hyphens:auto;overflow-wrap:anywhere;font-size:.86rem}
+#chest{font:700 2rem ui-monospace,Menlo,monospace;letter-spacing:.3em;text-align:center}
+.open{background:var(--brass-l);border:2px solid var(--brass)}
+#toast{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:.6rem 1rem;max-width:90vw}
+@media(max-width:520px){.bench{grid-template-columns:1fr}.bench svg{margin:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{header,button,#toast,.noprint{display:none!important}body,.card{background:#fff;border:0}}
+</style>
+</head>
+<body>
+<header id="top" class="hidden"><b>Die kranke Crew</b><span id="timer">90:00</span><span id="badge"></span><button id="leave">Verlassen</button></header>
+<main>
+
+<section id="gate">
+  <div class="card hero"><h1>Die kranke Crew</h1>
+    <p>Seit zwei Monaten auf See, und fast alle an Bord sind krank. Nur mit eurem Wissen über Alkanole und Carbonsäuren findet ihr die Ursache und das Heilmittel.</p></div>
+  <div class="two">
+    <div class="card"><h2>Als Gruppe an Bord</h2>
+      <label class="q"><span>Sitzungscode von Frau Hopf</span><input type="text" id="inCode" maxlength="6" autocomplete="off" autocapitalize="characters"></label>
+      <label class="q"><span>Unsere Gruppe</span><select id="inGroup"></select></label>
+      <button id="btnJoin">An Bord gehen</button><div class="fb" id="fbJoin" aria-live="polite"></div></div>
+    <div class="card"><h2>Frau Hopf</h2>
+      <label class="q"><span>PIN</span><input type="password" id="inPin" autocomplete="off"></label>
+      <label class="q"><span>Sitzungscode (nur zum Fortsetzen)</span><input type="text" id="inResume" maxlength="6" autocomplete="off"></label>
+      <div class="row"><button id="btnCreate">Neue Sitzung</button><button class="alt" id="btnResume">Sitzung fortsetzen</button></div>
+      <div class="fb" id="fbCreate" aria-live="polite"></div></div>
+  </div>
+  <div class="card"><h3>Ohne Internet oder ohne Sitzung</h3><p>Ein Gerät spielt alle sechs Pfade. Der Stand bleibt auf diesem Gerät gespeichert.</p><button class="alt" id="btnSolo">Auf einem Gerät spielen</button></div>
+</section>
+
+<section id="game" class="hidden">
+  <div id="teacher" class="hidden"></div>
+  <div class="card" id="intro"></div>
+  <div class="card hidden" id="progress"><h2>So weit sind die Gruppen</h2><p id="ptext" aria-live="polite"></p><div class="board" id="board"></div></div>
+  <div id="pick" class="card hidden"><label class="q"><span>Diesen Pfad anzeigen</span><select id="pickSel"></select></label></div>
+  <div id="path" class="hidden"></div>
+  <div id="final" class="hidden"></div>
+</section>
+</main>
+<div id="toast" class="hidden" role="status"></div>
+
+<script>
+/* ---------- Verbindung ---------- */
+const SUPA_URL='https://pfoazufqrtqrhpbxzofn.supabase.co',SUPA_KEY='sb_publishable_CPsYTnRVsoPJpG8Jef8TYg_MscCuZC_';
+let sb=null;
+function client(){
+  if(sb)return Promise.resolve(sb);
+  if(window.supabase){sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);return Promise.resolve(sb);}
+  return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    s.onload=()=>{sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);res(sb);};s.onerror=()=>{s.remove();rej(new Error('offline'));};document.head.append(s);});
+}
+const $=id=>document.getElementById(id);
+const hash=s=>{let h=2166136261;for(const c of s.trim().toLowerCase()){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0).toString(16);};
+const PIN_HASH='486af7b',LAB_HASH='79bdfbe4';
+
+/* ---------- Inhalte ---------- */
+const GROUPS=['G1','G2','G3','G4','G5','G6'];
+const P={
+G1:{name:'Rumkammer',topic:'Alkanole',
+ story:'In der Rumkammer sind vier Flaschen ohne Etikett umgefallen. Alle enthalten Alkanole. Ordnet das Chaos.',
+ secret:'In eurer Gruppe sind alle ständig müde und kraftlos.',
+ s1:{title:'Was mischt sich womit?',real:'Gebt in zwei Reagenzgläser je etwa 2 ml Wasser. Fügt in eines 1 ml Ethanol und in das andere 1 ml Pentan-1-ol hinzu. Schüttelt vorsichtig und wartet eine Minute. Keine Zündquellen!',
+  lab:'alkanole',q:[
+   {l:'Je länger der Alkylrest eines Alkanols ist, desto …',o:['schlechter löst es sich in Wasser.','besser löst es sich in Wasser.','polarer ist das Molekül.'],a:0},
+   {l:'Ethanol löst sich gut in Wasser, weil …',o:['die Hydroxygruppe Wasserstoffbrücken zu Wasser bildet.','der Ethylrest Ionen bildet.','Ethanol ein Salz ist.'],a:0}],
+  help:'Die Hydroxygruppe ist polar, der Alkylrest ist unpolar. Überlegt, welcher Teil bei langen Ketten überwiegt.'},
+ s2:{title:'Etiketten zuordnen',q:[
+   {l:'CH₃OH',o:['Methanol','Ethanol','Propanol','Pentanol','Nonanol'],a:0},
+   {l:'C₃H₇OH',o:['Propanol','Butanol','Methanol','Pentanol','Nonanol'],a:0},
+   {l:'C₅H₁₁OH',o:['Pentanol','Hexanol','Butanol','Propanol','Nonanol'],a:0},
+   {l:'Funktionelle Gruppe der Alkanole',o:['Hydroxygruppe –OH','Carboxygruppe –COOH','Aldehydgruppe –CHO'],a:0}],
+  help:'Zählt die C-Atome: 1 Meth-, 2 Eth-, 3 Prop-, 4 But-, 5 Pent-.'},
+ s3:{title:'Die letzte Flasche',text:'Auf der letzten Flasche steht nur: „Alkanol mit insgesamt 16 H-Atomen im Molekül“. Die allgemeine Formel der Alkanole ist CₙH₂ₙ₊₁OH.',num:'Wie viele C-Atome hat das Molekül?',a:7,help:'Insgesamt sind es 2n + 1 H-Atome am Alkylrest und ein weiteres in der OH-Gruppe: 2n + 2 = 16.',fact:'Heptanol, C₇H₁₅OH.'}},
+G2:{name:'Kombüse',topic:'Säuren in Lebensmitteln',
+ story:'Die salzige Luft hat alle Etiketten in der Kombüse zerstört. Findet heraus, was in den sechs Fässern sauer ist. Rotkohl ist genug da.',
+ secret:'In eurer Gruppe bluten allen die Zähne beim Putzen: Das Zahnfleisch ist entzündet.',
+ s1:{title:'Rotkohlsaft als Indikator',real:'Gebt von jeder der sechs Proben etwa 2 ml in ein Reagenzglas. Tropft Rotkohlsaft dazu und vergleicht die Farben.',
+  lab:'rotkohl',q:[
+   {l:'Welche Farbe zeigt Rotkohlsaft in einer Säure?',o:['rot bis pink','blau bis grün','farblos'],a:0},
+   {l:'Welche Teilchen machen alle sauren Proben gemeinsam sauer?',o:['Oxonium-Ionen (H₃O⁺)','Hydroxid-Ionen (OH⁻)','Chlorid-Ionen (Cl⁻)'],a:0}],
+  help:'Vergleicht eure Proben mit Wasser. Säuren geben in Wasser Protonen ab.'},
+ s2:{title:'Welche Säure steckt wo?',q:[
+   {l:'Speiseessig',o:['Ethansäure (Essigsäure)','Milchsäure','Weinsäure','Methansäure (Ameisensäure)'],a:0},
+   {l:'Sauerkraut',o:['Milchsäure','Weinsäure','Stearinsäure','Methansäure (Ameisensäure)'],a:0},
+   {l:'Weintrauben',o:['Weinsäure','Methansäure (Ameisensäure)','Stearinsäure','Buttersäure'],a:0},
+   {l:'Gemeinsames Merkmal aller vier Antworten',o:['mindestens eine Carboxygruppe –COOH','mindestens ein Benzolring','mindestens ein Stickstoffatom'],a:0}],
+  help:'Beim Sauerkraut arbeiten Milchsäurebakterien. Der Name der Weinsäure verrät ihre Herkunft.'},
+ s3:{title:'Saure Fässer zählen',text:'Sechs Fässer: Essig, Sauerkrautsaft, Traubensaft, Gurkenwasser, Trinkwasser, Sodalösung.',num:'Wie viele Fässer enthalten eine saure Flüssigkeit?',a:4,help:'Schaut in euer Protokoll: Welche Proben färben Rotkohlsaft rot oder pink?',fact:'Sauer sind Essig, Sauerkrautsaft, Traubensaft und Gurkenwasser.'}},
+G3:{name:'Kartenraum',topic:'Homologe Reihe der Alkansäuren',
+ story:'Im Kartenraum hängt die „Seekarte“ der Alkansäuren. Jemand hat sie zerschnitten. Setzt sie wieder zusammen.',
+ secret:'In eurer Gruppe tun allen die Gelenke weh.',
+ s1:{title:'Kurze Kette, lange Kette',real:'Gebt in zwei Reagenzgläser je 3 ml Wasser. Fügt zum ersten 1 ml Essigsäure (5 %) und zum zweiten eine Spatelspitze Stearinsäure hinzu. Schüttelt und beobachtet.',
+  lab:'alkansaeuren',q:[
+   {l:'Welche Säure löst sich praktisch nicht in Wasser, aber in Heptan?',o:['Stearinsäure','Ethansäure','Butansäure'],a:0},
+   {l:'Der Grund dafür ist …',o:['der lange unpolare Alkylrest.','die fehlende Carboxygruppe.','die besonders große Säurestärke.'],a:0}],
+  help:'Alle drei Säuren haben dieselbe funktionelle Gruppe. Der Unterschied liegt im Rest des Moleküls.'},
+ s2:{title:'Trivialnamen zuordnen',q:[
+   {l:'Methansäure',o:['Ameisensäure','Essigsäure','Propionsäure','Buttersäure'],a:0},
+   {l:'Ethansäure',o:['Essigsäure','Ameisensäure','Propionsäure','Buttersäure'],a:0},
+   {l:'Butansäure',o:['Buttersäure','Propionsäure','Essigsäure','Ameisensäure'],a:0},
+   {l:'Mit zunehmender Kettenlänge wird die Siedetemperatur der Alkansäuren …',o:['höher.','niedriger.','nicht verändert.'],a:0}],
+  help:'Die Reihe beginnt mit Methansäure. Längere Ketten ziehen sich stärker gegenseitig an (Van-der-Waals-Kräfte).'},
+ s3:{title:'Kurszahl der Stearinsäure',text:'Stearinsäure hat die Formel C₁₇H₃₅COOH. Bestimmt die Zahl aller C-Atome im Molekül und bildet daraus die Quersumme.',num:'Quersumme',a:9,help:'Vergesst das C-Atom der Carboxygruppe nicht. Quersumme: Ziffern addieren.',fact:'18 C-Atome, also Octadecansäure. 1 + 8 = 9.'}},
+G4:{name:'Wasserlager',topic:'Ionennachweise',
+ story:'Das Trinkwasser ist trüb und schmeckt komisch. Macht es die Crew krank? Untersucht es auf Chlorid- und Carbonat-Ionen.',
+ secret:'In eurer Gruppe haben zwei Leute schon Zähne verloren.',
+ s1:{title:'Was ist im Trinkwasser?',real:'Teilt die Wasserprobe auf. Probe 1: mit verdünnter Salpetersäure ansäuern, dann 3 Tropfen Silbernitratlösung. Probe 2: 5 Tropfen Calciumhydroxidlösung. Silberhaltige Reste kommen in den Sammelbehälter.',
+  lab:'wasser',q:[
+   {l:'Welche Ionen habt ihr nachgewiesen?',o:['Chlorid- und Carbonat-Ionen','nur Chlorid-Ionen','Sulfat- und Nitrat-Ionen'],a:0},
+   {l:'Warum wird vor dem Silbernitrat angesäuert?',o:['Damit Carbonat-Ionen den Nachweis nicht stören.','Damit sich Silberchlorid auflöst.','Damit das Wasser klar bleibt.'],a:0}],
+  help:'Auch Silbercarbonat ist schwer löslich. Salpetersäure entfernt Carbonat-Ionen als Kohlenstoffdioxid.'},
+ s2:{title:'Nachweise erklären',q:[
+   {l:'Ag⁺ + Cl⁻ →',o:['AgCl','Ag₂CO₃','AgNO₃'],a:0},
+   {l:'Ca²⁺ + CO₃²⁻ →',o:['CaCO₃','CaCl₂','Ca(OH)₂'],a:0},
+   {l:'Die Ionen stammen von Kochsalz und Soda. Was heißt das für die Crew?',o:['Das Wasser erklärt die Krankheit nicht.','Das Wasser ist die Ursache der Krankheit.','Das Wasser heilt die Krankheit.'],a:0}],
+  help:'Beide Nachweise beruhen auf schwer löslichen Salzen. Achtet auf ausgeglichene Ladungen.'},
+ s3:{title:'Der weiße Niederschlag',text:'Betrachtet eine Formeleinheit Calciumcarbonat.',num:'Aus wie vielen Atomen besteht sie insgesamt?',a:5,help:'CaCO₃: Der Index 3 gehört nur zum Sauerstoff.',fact:'1 Ca + 1 C + 3 O = 5 Atome.'}},
+G5:{name:'Schmiede',topic:'Reaktionen der Essigsäure',
+ story:'In der Schmiede ist Essig ausgelaufen, genau zwischen Metall und Kalk. Es zischt. Findet heraus, was hier reagiert.',
+ secret:'In eurer Gruppe heilen selbst kleine Wunden nicht mehr.',
+ s1:{title:'Essigsäure greift an',real:'Gebt je 3 ml Essigsäure (5 %) in drei Reagenzgläser. Fügt ein Stück Magnesiumband, ein Stück Eierschale und ein Stück Kupferblech hinzu. Vergleicht. Keine offenen Flammen!',
+  lab:'schmiede',q:[
+   {l:'Welches Gas entsteht aus Magnesium und Essigsäure?',o:['Wasserstoff','Kohlenstoffdioxid','Sauerstoff'],a:0},
+   {l:'Welches Gas entsteht aus Kalk und Essigsäure?',o:['Kohlenstoffdioxid','Wasserstoff','Chlor'],a:0}],
+  help:'Wasserstoff erkennt man an der Knallgasprobe, Kohlenstoffdioxid trübt Kalkwasser.'},
+ s2:{title:'Was entsteht?',q:[
+   {l:'Ethansäure + Natronlauge →',o:['Natriumethanoat + Wasser','Ethylethanoat + Wasser','Natriumchlorid + Wasser'],a:0},
+   {l:'Ethansäure + Ethanol ⇌',o:['Ethylethanoat + Wasser','Natriumethanoat + Wasser','Ethan + Sauerstoff'],a:0},
+   {l:'Die Reaktion von Carbonsäure und Alkohol heißt',o:['Veresterung.','Neutralisation.','Verbrennung.'],a:0}],
+  help:'Säure und Lauge bilden Salz und Wasser. Aus Säure und Alkohol entsteht ein Ester.'},
+ s3:{title:'Reaktionsgleichung ausgleichen',text:'Mg + x CH₃COOH → Mg(CH₃COO)₂ + H₂',num:'Welche Zahl gehört an die Stelle von x?',a:2,help:'Magnesium bildet Mg²⁺-Ionen. Zählt die Ethanoat-Reste auf der rechten Seite.',fact:'Zwei Essigsäure-Moleküle geben je ein Proton ab. Daraus wird ein Molekül H₂.'}},
+G6:{name:'Krankenkajüte',topic:'Vitamin C und Tillmans-Reagenz',
+ story:'In der Krankenkajüte steht ein erbeutetes Fläschchen mit dunkelblauer Flüssigkeit. Auf dem Zettel steht: „Verliert seine Farbe, wo Rettung ist.“',
+ secret:'Nur unsere Bordärztin ist gesund. Sie trinkt jeden Abend heimlich einen Schluck aus einer braunen Flasche.',
+ s1:{title:'Die blaue Flüssigkeit',real:'Gebt je 2 ml Probe in ein Reagenzglas: Essigsäure (5 %), frischer Sauerkrautsaft, Lösung aus der braunen Flasche, Wasser. Tropft Tillmans-Reagenz dazu und beobachtet. Reste in den Sammelbehälter.',
+  lab:'tillmans',q:[
+   {l:'Woran erkennt ihr Vitamin C (Ascorbinsäure)?',o:['Das Reagenz wird entfärbt.','Das Reagenz wird rosa.','Das Reagenz bleibt blau.'],a:0},
+   {l:'Warum genügt eine Rosafärbung nicht als Nachweis?',o:['Rosa zeigt nur, dass die Lösung sauer ist.','Rosa zeigt, dass Ethanol enthalten ist.','Rosa entsteht nur in Wasser.'],a:0}],
+  help:'Vergleicht Essigsäure und Sauerkrautsaft. Beide sind sauer, aber nur einer enthält Vitamin C.'},
+ s2:{title:'Der Fund',q:[
+   {l:'Welche Vorräte enthalten Vitamin C?',o:['Sauerkrautsaft und die braune Flasche','Essig und Wasser','nur Essig'],a:0},
+   {l:'Ascorbinsäure entfärbt das Reagenz, weil sie …',o:['ein Reduktionsmittel ist.','eine Base ist.','ein Salz ist.'],a:0},
+   {l:'Wodurch ist Ascorbinsäure sauer?',o:['durch eine Endiol-Gruppe, nicht durch eine Carboxygruppe','durch zwei Carboxygruppen','durch eine Aminogruppe'],a:0}],
+  help:'Ascorbinsäure heißt zwar Säure, ist aber keine Carbonsäure. Schaut auf die Formel C₆H₈O₆: Sie ist ein ringförmiger Ester mit zwei benachbarten OH-Gruppen an einer Doppelbindung.'},
+ s3:{title:'Was übrig bleibt',text:'Ein Molekül Ascorbinsäure (C₆H₈O₆) gibt bei dieser Reaktion zwei H-Atome ab. Es entsteht Dehydroascorbinsäure.',num:'Wie viele H-Atome hat ein Molekül Dehydroascorbinsäure?',a:6,help:'Ausgangspunkt sind 8 H-Atome.',fact:'C₆H₆O₆.'}}
+};
+const ORDER=['G6','G3','G5','G1','G4','G2'];
+const CHEST=ORDER.map(g=>P[g].s3.a).join('');
+const CLUES=['Wer ganz vorn am Bug steht, klopft an die Tür der Krankenkajüte.','Die Schmiede liegt genau zwischen Kartenraum und Rumkammer.','Der Kartenraum liegt weiter vorn als die Schmiede.','Das Wasserlager und die Kombüse sind direkte Nachbarn.','Die Rumkammer liegt weiter vorn als das Wasserlager.','Die Kombüse grenzt nicht an die Rumkammer.'];
+const DIAG=[
+ {l:'An welcher Krankheit leidet die Crew?',o:['Skorbut','Cholera','Alkoholvergiftung'],a:0},
+ {l:'Was ist die Ursache?',o:['Mangel an Vitamin C','verunreinigtes Trinkwasser','zu viel Essigsäure'],a:0},
+ {l:'Was aus den Vorräten hilft?',o:['frisches Sauerkraut','Essig','gesalzener Fisch'],a:0},
+ {l:'Wie heißt der rettende Stoff chemisch?',o:['Ascorbinsäure','Ethansäure','Buttersäure'],a:0}];
+
+/* ---------- Labore: Probe -> Zugaben -> Umschwenken ---------- */
+const C={klar:'#dcebf0',heptan:'#f3efd6',rotkohl:'#6d3d91'};
+const LABS={
+alkanole:{intro:'Untersucht Ethanol und Nonanol jeweils mit Wasser und mit Heptan.',
+ samples:{eth:['Ethanol','#e3eef2'],non:['Nonan-1-ol','#e8eedc']},adds:{w:'Wasser',h:'Heptan'},
+ need:['eth|w','eth|h','non|w','non|h'],
+ react:(s,a)=>a.length>1?null:(s==='non'&&a[0]==='w')?{c:'#cfe6ee',top:'#eadf9b',t:'Zwei Schichten: Nonanol schwimmt auf dem Wasser.'}:{c:a[0]==='w'?'#d7ebf2':C.heptan,t:'Eine einheitliche, klare Lösung.'}},
+rotkohl:{intro:'Gebt zu jeder der sechs Proben Rotkohlsaft.',
+ samples:{essig:['Essig',C.klar],kraut:['Sauerkrautsaft','#eee9c4'],traube:['Traubensaft (hell)','#efe7b0'],gurke:['Gurkenwasser','#e3ebc6'],wasser:['Trinkwasser',C.klar],soda:['Sodalösung',C.klar]},adds:{rk:'Rotkohlsaft'},
+ need:['essig|rk','kraut|rk','traube|rk','gurke|rk','wasser|rk','soda|rk'],
+ react:s=>({essig:{c:'#d6274f',t:'Die Lösung wird rot.'},kraut:{c:'#d63a6c',t:'Die Lösung wird pink-rot.'},traube:{c:'#d63a6c',t:'Die Lösung wird pink-rot.'},gurke:{c:'#d6325f',t:'Die Lösung wird pink-rot.'},wasser:{c:C.rotkohl,t:'Die Lösung bleibt blauviolett.'},soda:{c:'#2f9a7c',t:'Die Lösung wird blaugrün.'}})[s]},
+alkansaeuren:{intro:'Untersucht drei Alkansäuren jeweils mit Wasser und mit Heptan.',
+ samples:{et:['Ethansäure (5 %)',C.klar],bu:['Butansäure',C.klar],st:['Stearinsäure (fest)','#ffffff']},adds:{w:'Wasser',h:'Heptan'},
+ need:['et|w','bu|w','st|w','st|h'],
+ react:(s,a)=>{if(a.length>1)return null;if(s==='st')return a[0]==='w'?{c:'#cfe6ee',top:'#ffffff',t:'Weiße Plättchen schwimmen auf dem Wasser. Nichts löst sich.'}:{c:C.heptan,t:'Der Feststoff löst sich, besonders beim leichten Erwärmen.'};
+  if(s==='et'&&a[0]==='h')return {c:'#cfe6ee',top:C.heptan,t:'Zwei Schichten: Die Probe besteht zu 95 % aus Wasser, das sich nicht mit Heptan mischt.'};
+  return {c:a[0]==='w'?'#d7ebf2':C.heptan,t:'Eine einheitliche, klare Lösung.'};}},
+wasser:{intro:'Weist Chlorid-Ionen und Carbonat-Ionen nach. Überlegt, ob ihr vorher ansäuern müsst.',
+ samples:{tw:['Trinkwasser (trüb)','#e6e9e4']},adds:{hno3:'Salpetersäure (verdünnt)',ag:'Silbernitratlösung',ca:'Calciumhydroxidlösung'},
+ need:['tw|hno3+ag','tw|ca'],
+ react:(s,a)=>{const k=a.join('+');return {hno3:{c:'#e6e9e4',bub:1,t:'Es steigen Gasbläschen auf: Kohlenstoffdioxid entweicht. Jetzt könnt ihr weiterarbeiten.',cont:1},'hno3+ag':{c:'#c3d9df',ppt:'#ffffff',t:'Weißer, flockiger Niederschlag: Silberchlorid. Chlorid-Ionen sind nachgewiesen.'},ag:{c:'#c3d9df',ppt:'#f4efcf',t:'Es fällt ein Niederschlag aus. Das ist nicht eindeutig: Auch Silbercarbonat ist schwer löslich. Nehmt ein neues Glas und säuert zuerst an.',bad:1},ca:{c:'#c3d9df',ppt:'#ffffff',t:'Weiße Trübung: Calciumcarbonat. Carbonat-Ionen sind nachgewiesen.'},'hno3+ca':{c:'#e6e9e4',t:'Keine deutliche Trübung. Die Säure hat die Carbonat-Ionen schon entfernt. Nehmt ein neues Glas.',bad:1}}[k]||null;}},
+schmiede:{intro:'Gebt Essigsäure zu jedem Stoff. Wo ein Gas entsteht, prüft es mit der passenden Gasprobe.',
+ samples:{mg:['Magnesiumband','#d9dde0'],ka:['Eierschale (Kalk)','#efe9dc'],cu:['Kupferblech','#c9814f']},solid:1,adds:{es:'Essigsäure (5 %)',kn:'Knallgasprobe',kw:'Gas in Kalkwasser leiten'},
+ need:['mg|es+kn','ka|es+kw','cu|es'],
+ react:(s,a)=>{const k=s+'|'+a.join('+');return {'mg|es':{c:C.klar,bub:1,t:'Lebhafte Gasentwicklung, das Metall löst sich auf. Welches Gas ist es?',cont:1},'ka|es':{c:C.klar,bub:1,t:'Es sprudelt, die Schale wird angegriffen. Welches Gas ist es?',cont:1},'cu|es':{c:C.klar,t:'Keine sichtbare Reaktion.'},'mg|es+kn':{c:C.klar,bub:1,t:'Ein deutliches „Plopp“: Die Knallgasprobe ist positiv.'},'mg|es+kw':{c:C.klar,bub:1,t:'Das Kalkwasser bleibt klar. Versucht im neuen Glas eine andere Gasprobe.',bad:1},'ka|es+kw':{c:C.klar,bub:1,t:'Das Kalkwasser wird milchig trüb.'},'ka|es+kn':{c:C.klar,bub:1,t:'Kein „Plopp“, die Flamme geht aus. Versucht im neuen Glas eine andere Gasprobe.',bad:1}}[k]||null;}},
+tillmans:{intro:'Tropft das blaue Tillmans-Reagenz zu jeder Probe.',
+ samples:{wa:['Wasser',C.klar],es:['Essigsäure (5 %)',C.klar],kr:['Sauerkrautsaft (frisch)','#eee9c4'],fl:['Braune Flasche',C.klar]},adds:{ti:'Tillmans-Reagenz'},
+ need:['wa|ti','es|ti','kr|ti','fl|ti'],
+ react:s=>({wa:{c:'#2b49a8',t:'Die Lösung bleibt blau.'},es:{c:'#e58aa6',t:'Die Farbe schlägt nach Rosa um und bleibt rosa.'},kr:{c:'#eee9c4',t:'Kurz rosa, dann verschwindet die Farbe des Reagenzes.'},fl:{c:'#eaf2f4',t:'Kurz rosa, dann wird die Lösung sofort farblos.'}})[s]}
+};
+
+/* ---------- Zustand ---------- */
+let S=null,row={},prog={},shown=null,poll=null,pending=[],diagOk=false,startMs=0;
+const blank=()=>{prog={};GROUPS.forEach(g=>prog[g]={s1:false,s2:false,s3:false});};blank();
+const save=()=>localStorage.setItem('crewIdentity',JSON.stringify(S));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+const toast=m=>{$('toast').textContent=m;$('toast').classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.add('hidden'),3500);};
+const msg=(el,ok,t)=>{el.innerHTML='';const p=document.createElement('p');p.className=ok?'ok':'no';p.textContent=t;el.append(p);};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const labOpen=()=>!!row.lab_unlocked||sessionStorage.getItem('crewLab')==='1'||(S&&S.role==='teacher');
+const allDone=()=>GROUPS.every(g=>prog[g].s3);
+
+/* ---------- Anmeldung ---------- */
+$('inGroup').innerHTML='<option value="">Bitte wählen</option>'+GROUPS.map((g,i)=>`<option value="${g}">Gruppe ${i+1} – ${P[g].name}</option>`).join('');
+const OFF='Keine Verbindung zum Server. Prüft das Internet oder spielt auf einem Gerät.';
+async function findSession(code){const c=await client();const{data,error}=await c.from('sessions').select('*').eq('join_code',code).maybeSingle();if(error)throw error;return data;}
+$('btnJoin').onclick=async()=>{const code=$('inCode').value.trim().toUpperCase(),g=$('inGroup').value,f=$('fbJoin');
+  if(!code||!g)return msg(f,false,'Bitte Sitzungscode und Gruppe angeben.');
+  try{const d=code[0]==='C'?await findSession(code):null;if(!d)return msg(f,false,'Diesen Code gibt es nicht. Fragt bei Frau Hopf nach.');
+    S={id:d.id,code,group:g,role:'group'};save();enter();}catch(e){msg(f,false,OFF);}};
+const pinOk=()=>{if(hash($('inPin').value)===PIN_HASH)return true;msg($('fbCreate'),false,'Die PIN stimmt nicht.');return false;};
+$('btnCreate').onclick=async()=>{if(!pinOk())return;
+  try{const c=await client();for(let n=0;n<3;n++){const code='C'+Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+    const{data,error}=await c.from('sessions').insert({join_code:code}).select().single();if(!error){S={id:data.id,code,role:'teacher'};save();return enter();}}
+    msg($('fbCreate'),false,'Die Sitzung konnte nicht erstellt werden.');}catch(e){msg($('fbCreate'),false,OFF);}};
+$('btnResume').onclick=async()=>{if(!pinOk())return;const code=$('inResume').value.trim().toUpperCase();
+  try{const d=code[0]==='C'?await findSession(code):null;if(!d)return msg($('fbCreate'),false,'Diesen Code gibt es nicht.');S={id:d.id,code,role:'teacher'};save();enter();}catch(e){msg($('fbCreate'),false,OFF);}};
+$('btnSolo').onclick=()=>{S={role:'solo'};save();enter();};
+$('leave').onclick=()=>{if(!confirm(S.role==='solo'?'Das Spiel beenden und den Stand löschen?':'Die Sitzung auf diesem Gerät verlassen? Ihr könnt mit dem Code '+S.code+' wieder beitreten.'))return;
+  if(S.role==='solo')localStorage.removeItem('crewSolo');localStorage.removeItem('crewIdentity');sessionStorage.removeItem('crewLab');location.reload();};
+
+function enter(){
+  $('gate').classList.add('hidden');$('game').classList.remove('hidden');$('top').classList.remove('hidden');
+  $('badge').textContent=S.role==='group'?'Gruppe '+S.group[1]+' · '+P[S.group].name+' · '+S.code:S.role==='teacher'?'Frau Hopf · '+S.code:'Ein Gerät';
+  shown=S.role==='group'?S.group:'G1';
+  if(S.role!=='group'){$('pickSel').innerHTML=GROUPS.map((g,i)=>`<option value="${g}">Gruppe ${i+1} – ${P[g].name}</option>`).join('');$('pickSel').onchange=e=>{shown=e.target.value;renderPath();};}
+  if(S.role==='teacher'){renderTeacher();$('teacher').classList.remove('hidden');}
+  if(S.role==='solo'){const d=load('crewSolo');if(d){prog=d.prog;row=d.row;}refresh();renderPath();return;}
+  renderPath();refresh();sync().then(renderPath);
+  client().then(c=>c.channel('crew-'+S.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'group_progress',filter:'session_id=eq.'+S.id},p=>{merge(p.new);refresh();})
+    .on('postgres_changes',{event:'*',schema:'public',table:'sessions',filter:'id=eq.'+S.id},p=>{applyRow(p.new);}).subscribe()).catch(()=>{});
+  poll=setInterval(sync,8000); /* Sicherheitsnetz, falls das Schul-WLAN Realtime blockiert */
+}
+function merge(r){const p=prog[r.group_code];if(!p)return;p.s1=p.s1||!!r.station1_done;p.s2=p.s2||!!r.station2_done;p.s3=p.s3||!!r.station3_done;}
+function applyRow(r){const was=labOpen();row={...row,...r};refresh();if(was!==labOpen())renderPath();}
+async function sync(){
+  try{const c=await client();
+    for(const w of [...pending]){const{error}=await w(c);if(!error)pending.splice(pending.indexOf(w),1);}
+    const[a,b]=await Promise.all([c.from('group_progress').select('*').eq('session_id',S.id),c.from('sessions').select('*').eq('id',S.id).maybeSingle()]);
+    (a.data||[]).forEach(merge);if(b.data)applyRow(b.data);else refresh();
+    sync.off=false;
+  }catch(e){if(!sync.off)toast('Keine Verbindung. Euer Fortschritt wird nachgereicht.');sync.off=true;}
+}
+function write(fn){if(S.role==='solo'){localStorage.setItem('crewSolo',JSON.stringify({prog,row}));return;}pending.push(fn);sync();}
+const patchSession=o=>{row={...row,...o};write(c=>c.from('sessions').update(o).eq('id',S.id));refresh();};
+function markDone(g,n){prog[g]['s'+n]=true;const o={['station'+n+'_done']:true};if(n===3)o.codezahl=String(P[g].s3.a);
+  write(c=>c.from('group_progress').update(o).eq('session_id',S.id).eq('group_code',g));refresh();}
+
+/* ---------- Anzeige ---------- */
+function refresh(){
+  if(renderPath.sig&&renderPath.sig!==JSON.stringify(prog[shown]))renderPath();
+  startMs=row.started_at?new Date(row.started_at).getTime():0;
+  const on=!!startMs;
+  if(refresh.on!==on||!$('intro').innerHTML){refresh.on=on;renderIntro(on);}
+  $('progress').classList.toggle('hidden',!on);$('path').classList.toggle('hidden',!on);$('pick').classList.toggle('hidden',!on||S.role==='group');
+  const n=GROUPS.filter(g=>prog[g].s3).length;
+  $('ptext').textContent=n<6?`${n} von 6 Räumen sind untersucht. Die Schatztruhe öffnet sich erst, wenn alle sechs fertig sind.`:'Alle sechs Räume sind untersucht. Weiter zur Schatztruhe!';
+  $('board').innerHTML=GROUPS.map((g,i)=>`<div class="g"><b>${i+1} ${P[g].name}</b><div class="seg" role="img" aria-label="${[1,2,3].filter(k=>prog[g]['s'+k]).length} von 3 Stationen">${[1,2,3].map(k=>`<i class="${prog[g]['s'+k]?'on':''}"></i>`).join('')}</div></div>`).join('');
+  const fin=on&&allDone();$('final').classList.toggle('hidden',!fin);
+  if(fin&&!$('final').innerHTML){renderFinal();toast('Alle Räume sind untersucht. Zur Schatztruhe!');}
+  if(fin&&row.safe_open&&!$('chestOpen'))openChest();
+  if(S.role==='teacher'){$('tLab').textContent=row.lab_unlocked?'Virtuelle Labore wieder sperren':'Virtuelle Labore für alle freischalten';$('tStart').classList.toggle('hidden',on);}
+}
+function renderIntro(on){
+  $('intro').innerHTML=`<h2>Brief aus der Kapitänskajüte</h2><p>Ahoi! Vor gut zwei Monaten sind wir ausgelaufen. Jetzt liegt fast die ganze Crew danieder, und niemand weiß, warum. Liegt es am Rum, am Wasser oder am Essen?</p><p>Jede Gruppe untersucht einen Raum des Schiffs. Jeder Raum liefert eine Codezahl und einen Hinweis auf die Krankheit. Nur gemeinsam könnt ihr die Diagnose stellen und die Schatztruhe mit dem Heilmittel öffnen.</p>
+  <p class="note"><b>Sicherheit:</b> Schutzbrille auf, nichts essen oder trinken, keine offenen Flammen. Chemikalien nur nach Anweisung von Frau Hopf verwenden.</p>${on?'':S.role==='group'?'<p>Gleich geht es los. Frau Hopf startet das Spiel für alle.</p>':'<button id="go">Segel setzen</button>'}`;
+  if($('go'))$('go').onclick=()=>patchSession({started_at:new Date().toISOString()});
+}
+setInterval(()=>{if(!startMs||row.safe_open)return;const r=Math.max(0,5400-Math.floor((Date.now()-startMs)/1000));$('timer').textContent=r?String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0'):'Zeit um';},1000);
+
+function questions(box,qs){
+  const sel=qs.map(q=>{const l=document.createElement('label');l.className='q';const s=document.createElement('span');s.textContent=q.l;const e=document.createElement('select');
+    e.innerHTML='<option value="">Bitte wählen</option>'+shuffle(q.o.map((t,i)=>[t,i])).map(([t,i])=>`<option value="${i}">${t}</option>`).join('');l.append(s,e);box.append(l);return e;});
+  return ()=>{if(sel.some(e=>!e.value))return 'leer';return sel.filter((e,i)=>+e.value!==qs[i].a).length;};
+}
+function renderPath(){
+  const g=shown,p=P[g],box=$('path');box.innerHTML='';renderPath.sig=JSON.stringify(prog[g]);
+  const head=document.createElement('div');head.className='card';head.innerHTML=`<h2>Gruppe ${g[1]}: ${p.name}</h2><p class="mut">${p.topic}</p><p>${p.story}</p><p class="note"><b>Euer geheimes Wissen:</b> ${p.secret} Behaltet es für euch, bis ihr gemeinsam vor der Truhe steht.</p>`;box.append(head);
+  [1,2,3].forEach(n=>box.append(station(g,n)));
+}
+function station(g,n){
+  const st=P[g]['s'+n],d=document.createElement('section');d.className='card';
+  d.innerHTML=`<h3>Station ${n}: ${st.title}</h3>`;
+  if(n>1&&!prog[g]['s'+(n-1)]){d.classList.add('locked');d.insertAdjacentHTML('beforeend','<p class="mut">Löst zuerst die Station davor.</p>');return d;}
+  if(prog[g]['s'+n]){d.insertAdjacentHTML('beforeend',n===3?`<p class="ok">Gelöst. ${st.fact} <b>Eure Codezahl ist ${st.a}.</b></p>`:'<p class="ok">Gelöst.</p>');return d;}
+  if(st.real){d.insertAdjacentHTML('beforeend',`<p><b>Echter Versuch:</b> ${st.real}</p>`);d.append(labBox(st.lab));}
+  if(st.text)d.insertAdjacentHTML('beforeend',`<p>${st.text}</p>`);
+  const form=document.createElement('div'),fb=document.createElement('div');fb.className='fb';fb.setAttribute('aria-live','polite');let check,inp;
+  if(n<3)check=questions(form,st.q);
+  else{form.innerHTML=`<label class="q"><span>${st.num}</span><input type="number" inputmode="numeric"></label>`;inp=form.querySelector('input');check=()=>inp.value===''?'leer':(+inp.value===st.a?0:1);}
+  const b=document.createElement('button');b.textContent=n<3?'Antworten prüfen':'Codezahl prüfen';
+  b.onclick=()=>{const r=check();if(r==='leer')return msg(fb,false,'Bitte beantwortet zuerst alles.');
+    if(r)return msg(fb,false,n<3?(r===1?'Eine Antwort stimmt noch nicht.':r+' Antworten stimmen noch nicht.')+' Die Hilfekarte gibt euch einen Tipp.':'Das stimmt noch nicht. Die Hilfekarte gibt euch einen Tipp.');
+    markDone(g,n);renderPath();toast(n<3?'Richtig! Die nächste Station ist offen.':'Raum untersucht. Codezahl: '+st.a);};
+  d.append(form);d.insertAdjacentHTML('beforeend',`<details><summary>Hilfekarte</summary><p>${st.help}</p></details>`);d.append(b,fb);return d;
+}
+
+/* ---------- Virtuelles Labor ---------- */
+function labBox(id){
+  const w=document.createElement('div');w.className='lab';
+  if(!labOpen()){w.innerHTML='<b>Virtuelles Labor (gesperrt)</b><p class="mut">Frau Hopf schaltet es frei, wenn der echte Versuch nicht möglich ist.</p><div class="row"><input type="password" aria-label="Laborcode" placeholder="Laborcode" style="max-width:200px"><button class="alt">Öffnen</button></div><div class="fb"></div>';
+    w.querySelector('button').onclick=()=>{if(hash(w.querySelector('input').value)===LAB_HASH){sessionStorage.setItem('crewLab','1');renderPath();}else msg(w.querySelector('.fb'),false,'Dieser Code öffnet das Labor nicht.');};return w;}
+  const L=LABS[id],seen=new Map();let goggles=false,s=null,adds=[],drops=0,cur=null,res=null,over=false;
+  const draw=()=>{
+    const fill=res?res.c:s&&!L.solid?L.samples[s][1]:null,lv=res?95:75;
+    const svg=`<svg viewBox="0 0 130 230" role="img" aria-label="Reagenzglas"><defs><clipPath id="t-${id}"><path d="M42 12 V185 A23 23 0 0 0 88 185 V12 Z"/></clipPath></defs><g clip-path="url(#t-${id})">${fill||(L.solid&&adds.length)?`<rect class="liq" x="40" y="${208-lv}" width="50" height="${lv}" fill="${fill||C.klar}"/>`:''}${res&&res.top?`<rect x="40" y="${208-lv-22}" width="50" height="24" fill="${res.top}" stroke="#9aa7a6"/>`:''}${res&&res.ppt?`<rect x="40" y="178" width="50" height="34" fill="${res.ppt}" stroke="#8fa3a6"/>${[[50,150],[62,135],[74,155],[57,165],[80,140],[69,168]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${res.ppt}" stroke="#8fa3a6"/>`).join('')}`:''}${s&&L.solid?`<rect x="54" y="178" width="22" height="18" rx="3" fill="${L.samples[s][1]}" stroke="#667"/>`:''}${res&&res.bub?[50,60,70,80].map((x,i)=>`<circle class="bub" style="animation-delay:${i*.3}s" cx="${x}" cy="180" r="4" fill="#fff" stroke="#7f9aa0"/>`).join(''):''}</g><path d="M42 12 V185 A23 23 0 0 0 88 185 V12" fill="none" stroke="#51676a" stroke-width="3"/><path d="M36 12 H94" stroke="#51676a" stroke-width="3"/></svg>`;
+    const done=L.need.every(k=>seen.has(k));
+    const step=!goggles?'Setzt zuerst die Schutzbrille auf.':!s?'Wählt eine Probe und füllt sie ins Reagenzglas.':over?'Notiert die Beobachtung und nehmt ein neues Reagenzglas.':cur?(drops<3?`Gebt ${L.adds[cur]} zu: ${drops} von 3 Portionen.`:'Schwenkt vorsichtig um und beobachtet.'):'Wählt, was ihr als Nächstes zugebt oder prüft.';
+    w.innerHTML=`<b>Virtuelles Labor</b><p>${L.intro}</p><div class="bench">${svg}<div><p aria-live="polite"><b>${step}</b></p><div class="row act"></div>${res?`<p class="note">${res.t}</p>`:''}</div></div><p class="mut">${L.need.filter(k=>seen.has(k)).length} von ${L.need.length} nötigen Versuchen geschafft${done?'. Beantwortet jetzt die Fragen.':''}</p>${seen.size?`<div class="scroll"><table><tr><th>Probe</th><th>Zugabe</th><th>Beobachtung</th></tr>${[...seen].map(([k,t])=>`<tr><td>${L.samples[k.split('|')[0]][0]}</td><td>${k.split('|')[1].split('+').map(x=>L.adds[x]).join(', dann ')}</td><td>${t}</td></tr>`).join('')}</table></div>`:''}`;
+    const act=w.querySelector('.act'),btn=(t,f,alt)=>{const b=document.createElement('button');b.textContent=t;if(alt)b.className='alt';b.onclick=()=>{f();draw();const n=w.querySelector('.act button');if(n)n.focus({preventScroll:true});};act.append(b);};
+    if(!goggles)btn('Schutzbrille aufsetzen',()=>goggles=true);
+    else if(!s)Object.keys(L.samples).forEach(k=>btn(L.samples[k][0],()=>s=k,true));
+    else{
+      if(!over&&cur)drops<3?btn('1 Portion zugeben',()=>drops++):btn('Umschwenken und beobachten',()=>{adds.push(cur);cur=null;drops=0;res=L.react(s,adds);
+        if(!res.cont){over=true;seen.set(s+'|'+adds.join('+'),res.t);}});
+      else if(!over)Object.keys(L.adds).filter(k=>!adds.includes(k)&&L.react(s,[...adds,k])).forEach(k=>btn(L.adds[k],()=>{if(k==='kn'||k==='kw'){adds.push(k);res=L.react(s,adds);over=true;seen.set(s+'|'+adds.join('+'),res.t);}else cur=k;},true));
+      btn('Neues Reagenzglas',()=>{s=null;adds=[];cur=null;drops=0;res=null;over=false;},!over);
+    }
+  };draw();return w;
+}
+
+/* ---------- Schatztruhe ---------- */
+function renderFinal(){
+  const f=$('final');f.innerHTML=`<div class="card"><h2>Die Diagnose</h2><p>Jetzt dürft ihr euer geheimes Wissen verraten. Tragt alle Symptome zusammen und denkt daran, was die Untersuchungen ergeben haben.</p><div id="dq"></div><button id="db">Diagnose stellen</button><div class="fb" id="dfb" aria-live="polite"></div></div><div id="chestBox"></div>`;
+  const check=questions($('dq'),DIAG);
+  $('db').onclick=()=>{const r=check();if(r==='leer')return msg($('dfb'),false,'Bitte beantwortet zuerst alles.');if(r)return msg($('dfb'),false,(r===1?'Eine Antwort passt':r+' Antworten passen')+' nicht zu den Befunden. Fragt die anderen Gruppen.');
+    msg($('dfb'),true,'Die Diagnose stimmt. Die Schatztruhe ist jetzt erreichbar.');$('db').disabled=true;chest();};
+}
+function chest(){
+  if($('chestIn')||$('chestOpen'))return;
+  $('chestBox').innerHTML=`<div class="card"><h2>Die Schatztruhe</h2><p>Der Code besteht aus den sechs Codezahlen. Ordnet die Räume vom Bug (vorn) zum Heck (hinten).</p><ul>${CLUES.map(c=>`<li>${c}</li>`).join('')}</ul><div class="scroll"><table><tr><th>Raum</th><th>Codezahl</th></tr>${GROUPS.map(g=>`<tr><td>${P[g].name}</td><td>${P[g].s3.a}</td></tr>`).join('')}</table></div><label class="q"><span>Sechsstelliger Code</span><input type="text" id="chestIn" inputmode="numeric" maxlength="6" autocomplete="off" style="max-width:260px"></label><button id="chestBtn">Truhe öffnen</button><div class="fb" id="chestFb" aria-live="polite"></div><details><summary>Hilfekarte</summary><p>Zeichnet sechs Kästchen nebeneinander. Beginnt mit der Krankenkajüte. Kartenraum, Schmiede und Rumkammer bilden einen festen Dreierblock.</p></details></div>`;
+  $('chestBtn').onclick=()=>{const v=$('chestIn').value.replace(/\D/g,'');if(v!==CHEST)return msg($('chestFb'),false,v.length<6?'Der Code hat sechs Ziffern.':'Das Schloss klemmt. Prüft die Reihenfolge noch einmal.');patchSession({safe_open:true});};
+}
+function openChest(){
+  $('final').innerHTML=`<div class="card open" id="chestOpen"><h2>Die Truhe ist offen!</h2><p>Darin liegen Zitronen, frisches Sauerkraut und ein Zettel: „Wer täglich davon isst, behält seine Zähne.“</p><p>Ihr habt den Fall gelöst: Die Crew hat <b>Skorbut</b>. Auf der langen Fahrt fehlte frische Nahrung und damit <b>Vitamin C</b>, also <b>Ascorbinsäure</b>. Der Körper braucht sie, um stabiles Bindegewebe aufzubauen. Deshalb blutet ohne sie das Zahnfleisch, und Wunden heilen schlecht.</p><h3>Für euer Logbuch</h3><ul><li>Beschreibt, wie Tillmans-Reagenz Vitamin C anzeigt und warum Rosa allein nicht reicht.</li><li>Erklärt, wie die Kettenlänge die Wasserlöslichkeit von Alkanolen und Alkansäuren beeinflusst.</li><li>Begründet, warum Ascorbinsäure trotz ihres Namens keine Carbonsäure ist.</li></ul></div>`;
+  $('chestOpen').scrollIntoView({block:'center'});
+}
+
+/* ---------- Bereich Frau Hopf ---------- */
+function renderTeacher(){
+  const url=location.protocol.startsWith('http')?location.origin+location.pathname:'';
+  $('teacher').innerHTML=`<div class="card"><h2>Sitzungscode</h2><div class="code">${S.code}</div><p>${url?'Adresse für die Gruppen: '+url:'Diese Datei liegt lokal. Die Gruppen brauchen dieselbe Datei oder eine Webadresse.'}</p><div class="row"><button id="tStart">Für alle starten</button><button class="alt" id="tLab"></button></div><p class="mut">Verlierst du die Sitzung, kommst du mit PIN und Code wieder hinein. Weniger als sechs Gruppen: Löse den freien Raum hier unten selbst.</p>
+  <details><summary>Lösungen, Material und Sicherheit</summary><div class="scroll"><table><tr><th>Raum</th><th>Lösungen</th><th>Zahl</th></tr>${GROUPS.map((g,i)=>`<tr><td>${i+1} ${P[g].name}</td><td>${[...P[g].s1.q,...P[g].s2.q].map(q=>q.l+' <b>'+q.o[q.a]+'</b>').join('<br>')}<br>${P[g].s3.num} <b>${P[g].s3.a}</b> (${P[g].s3.fact})</td><td>${P[g].s3.a}</td></tr>`).join('')}</table></div>
+  <p><b>Diagnose:</b> ${DIAG.map(q=>q.o[q.a]).join(' · ')}</p><p><b>Reihenfolge:</b> ${ORDER.map(g=>P[g].name+' '+P[g].s3.a).join(' → ')}. <b>Code: ${CHEST}</b></p>
+  <h3>Material je Gruppe</h3><ul><li><b>Alle:</b> Schutzbrillen, Reagenzgläser mit Ständer, Pipetten</li><li><b>1 Rumkammer:</b> Ethanol, Pentan-1-ol, Wasser</li><li><b>2 Kombüse:</b> Rotkohlsaft, Essig, Sauerkrautsaft, heller Traubensaft, Gurkenwasser, Wasser, Sodalösung</li><li><b>3 Kartenraum:</b> Essigsäure (5 %), Stearinsäure, Wasser, Spatel</li><li><b>4 Wasserlager:</b> Wasser mit je einer Spatelspitze Natriumchlorid und Soda und zwei Tropfen Milch, verdünnte Salpetersäure, Silbernitratlösung (0,1 mol/l), Calciumhydroxidlösung</li><li><b>5 Schmiede:</b> Essigsäure (5 %), Magnesiumband, Eierschale, Kupferblech</li><li><b>6 Krankenkajüte:</b> frisch angesetztes Tillmans-Reagenz, Essigsäure (5 %), frischer Sauerkrautsaft, Ascorbinsäurelösung in brauner Flasche, Wasser</li></ul>
+  <h3>Sicherheit</h3><ul><li>Vorab Gefährdungsbeurteilung erstellen und alle Versuche ausprobieren.</li><li>Ethanol und Pentan-1-ol sind entzündbar, bei Magnesium entsteht Wasserstoff: keine Zündquellen. Die Knallgasprobe gibt es nur im virtuellen Labor oder als Lehrerdemonstration.</li><li>Silbernitrat macht Flecken und ist gewässergefährdend: Reste sammeln, Tillmans-Reagenz ebenso.</li><li>Heptan, Nonanol und Butansäure kommen nur im virtuellen Labor vor.</li></ul></details></div>`;
+  $('tStart').onclick=()=>patchSession({started_at:new Date().toISOString()});
+  $('tLab').onclick=()=>patchSession({lab_unlocked:!row.lab_unlocked});
+}
+S=load('crewIdentity');if(S&&S.role)enter();
+</script>
+</body>
+</html>
